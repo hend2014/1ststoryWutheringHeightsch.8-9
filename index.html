@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wuthering Heights — Chapters 8 & 9</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #0f0c0a;
+    --deep: #1a1410;
+    --mid:  #2c211a;
+    --warm: #3d2e22;
+    --gold: #c9a44a;
+    --gold2: #e8c87a;
+    --red:  #8b2c2c;
+    --cream:#f5ead8;
+    --mist: #d4c5a9;
+    --text: #e8dcc8;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Text', Georgia, serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(139,44,44,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,164,74,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(26,20,16,0.8) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── COVER / HERO ── */
+  .cover {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgba(15,12,10,0.3) 0%, rgba(15,12,10,0.9) 100%);
+  }
+
+  .cover-scene {
+    position: absolute;
+    inset: 0;
+    background:
+      url('https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1400&q=80') center/cover no-repeat;
+    opacity: 0.25;
+    z-index: -1;
+  }
+
+  .cover-ornament {
+    font-size: 2.5rem;
+    color: var(--gold);
+    opacity: 0.6;
+    letter-spacing: 0.5rem;
+    margin-bottom: 24px;
+  }
+
+  .cover h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 700;
+    color: var(--cream);
+    text-shadow: 0 4px 30px rgba(0,0,0,0.8);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .cover h1 span { color: var(--gold); font-style: italic; }
+
+  .cover-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    font-style: italic;
+    color: var(--gold2);
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .cover-author {
+    font-size: 1rem;
+    color: var(--mist);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 42px;
+    background: linear-gradient(135deg, var(--red), #6b1c1c);
+    color: var(--cream);
+    border: 1.5px solid rgba(201,164,74,0.4);
+    border-radius: 100px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    box-shadow: 0 8px 30px rgba(139,44,44,0.4);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(139,44,44,0.6); }
+
+  /* ── SLIDE READER ── */
+  #reader { display: none; position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ── TOP NAV ── */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(15,12,10,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,164,74,0.2);
+  }
+
+  .top-bar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--gold);
+    flex: 1;
+  }
+
+  .slide-counter {
+    font-size: 0.82rem;
+    color: var(--mist);
+    letter-spacing: 0.1em;
+    margin: 0 20px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    position: sticky;
+    top: 57px;
+    z-index: 199;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── SLIDE ── */
+  .slide {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 28px 100px;
+    animation: slideIn 0.5s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── SLIDE HEADER ── */
+  .slide-label {
+    display: inline-block;
+    background: rgba(139,44,44,0.3);
+    border: 1px solid rgba(139,44,44,0.5);
+    color: var(--gold2);
+    font-size: 0.75rem;
+    font-family: 'Crimson Text', serif;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  .slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .slide-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0.85;
+  }
+
+  /* ── SCENE ILLUSTRATION ── */
+  .scene-img {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid rgba(201,164,74,0.2);
+    margin-bottom: 28px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.6);
+    display: block;
+  }
+
+  .scene-caption {
+    text-align: center;
+    font-style: italic;
+    font-size: 0.82rem;
+    color: var(--mist);
+    margin-top: -20px;
+    margin-bottom: 24px;
+    opacity: 0.7;
+  }
+
+  /* ── AUDIO PLAYER ── */
+  .audio-panel {
+    background: rgba(44,33,26,0.7);
+    border: 1px solid rgba(201,164,74,0.2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(6px);
+  }
+
+  .audio-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), #6b1c1c);
+    border: none;
+    color: var(--cream);
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(139,44,44,0.4);
+  }
+  .audio-btn:hover { transform: scale(1.08); }
+  .audio-btn.playing { background: linear-gradient(135deg, var(--gold), #a07828); }
+
+  .audio-info { flex: 1; }
+  .audio-title { font-size: 0.82rem; color: var(--gold2); font-style: italic; margin-bottom: 4px; }
+  .audio-bar-wrap { height: 4px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+  .audio-bar { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); width: 0%; transition: width 0.3s linear; border-radius: 100px; }
+
+  .audio-speed {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--mist);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'Crimson Text', serif;
+  }
+
+  /* ── CONTENT BLOCKS ── */
+  .event-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media(max-width:600px){ .event-grid{grid-template-columns:1fr;} }
+
+  .event-card {
+    background: rgba(44,33,26,0.5);
+    border: 1px solid rgba(201,164,74,0.18);
+    border-radius: var(--radius);
+    padding: 20px;
+    border-left: 3px solid var(--red);
+    transition: border-color 0.2s;
+  }
+  .event-card:hover { border-left-color: var(--gold); }
+
+  .event-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--gold2);
+    margin-bottom: 10px;
+  }
+
+  .event-card p {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  /* ── QUOTE BLOCK ── */
+  .quote-block {
+    background: rgba(61,46,34,0.4);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .quote-block::before {
+    content: '\201C';
+    position: absolute;
+    top: -10px; left: 16px;
+    font-size: 4rem;
+    color: var(--gold);
+    opacity: 0.3;
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--cream);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .quote-attr {
+    font-size: 0.85rem;
+    color: var(--gold2);
+    letter-spacing: 0.05em;
+  }
+  .quote-meaning {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: var(--mist);
+    font-style: italic;
+    line-height: 1.55;
+    padding-top: 10px;
+    border-top: 1px solid rgba(201,164,74,0.15);
+  }
+
+  /* ── THEME PILLS ── */
+  .themes-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .theme-pill {
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-style: italic;
+    border: 1px solid;
+  }
+  .theme-pill.love    { background: rgba(139,44,44,0.2); border-color: rgba(139,44,44,0.5); color: #e8a0a0; }
+  .theme-pill.revenge { background: rgba(80,20,20,0.3); border-color: rgba(120,30,30,0.5); color: #c97070; }
+  .theme-pill.jealousy{ background: rgba(100,60,20,0.3); border-color: rgba(160,100,40,0.5); color: #d4a060; }
+  .theme-pill.fate    { background: rgba(40,40,80,0.3); border-color: rgba(80,80,150,0.5); color: #a0a0e8; }
+  .theme-pill.class   { background: rgba(20,60,40,0.3); border-color: rgba(40,100,70,0.5); color: #80c8a0; }
+
+  /* ── SUMMARY LIST ── */
+  .summary-list { list-style: none; margin-bottom: 24px; }
+  .summary-list li {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .summary-list li:last-child { border-bottom: none; }
+  .summary-list li .num {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    background: var(--red);
+    color: var(--cream);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  /* ── STUDY QUESTIONS ── */
+  .study-q {
+    background: rgba(44,33,26,0.5);
+    border: 1px solid rgba(201,164,74,0.18);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .study-q h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold2);
+    font-size: 1.02rem;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .study-q h4 .qnum {
+    background: var(--red);
+    color: var(--cream);
+    border-radius: 50%;
+    width: 24px; height: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .answer-toggle {
+    background: rgba(61,46,34,0.6);
+    border: 1px solid rgba(201,164,74,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    color: var(--mist);
+    line-height: 1.6;
+    display: none;
+    margin-top: 10px;
+  }
+  .answer-toggle.visible { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+  .show-ans-btn {
+    background: none;
+    border: 1px solid rgba(201,164,74,0.3);
+    color: var(--gold);
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: 'Crimson Text', serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.18s;
+  }
+  .show-ans-btn:hover { background: rgba(201,164,74,0.1); }
+
+  /* ── PROSE BLOCK ── */
+  .prose {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .prose strong { color: var(--gold2); }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(139,44,44,0.18), rgba(61,46,34,0.3));
+    border: 1px solid rgba(139,44,44,0.35);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 24px;
+  }
+  .highlight-box p { font-size: 1rem; line-height: 1.65; }
+  .highlight-box strong { color: var(--gold2); display: block; margin-bottom: 6px; font-family: 'Playfair Display', serif; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: rgba(15,12,10,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(201,164,74,0.15);
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 1.5px solid rgba(201,164,74,0.3);
+    background: rgba(44,33,26,0.6);
+    color: var(--cream);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(139,44,44,0.4); border-color: var(--red); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-btn.next-btn { background: linear-gradient(135deg, rgba(139,44,44,0.5), rgba(100,20,20,0.5)); }
+
+  .slide-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+  .dot:hover { background: rgba(201,164,74,0.5); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ COVER ══════════════════════════════ -->
+<div class="cover" id="cover">
+  <div class="cover-scene"></div>
+  <div class="cover-ornament">⸻ ✦ ⸻</div>
+  <div class="cover-sub">Chapters 8 & 9</div>
+  <h1>Wuthering <span>Heights</span></h1>
+  <p class="cover-author">Emily Brontë</p>
+  <button class="start-btn" onclick="startReading()">
+    ▶ &nbsp; Begin Reading
+  </button>
+</div>
+
+<!-- ══════════════════════════════ READER ══════════════════════════════ -->
+<div id="reader">
+
+  <div class="top-bar">
+    <div class="top-bar-title" id="topTitle">Wuthering Heights</div>
+    <span class="slide-counter" id="slideCounter">1 / 11</span>
+    <button class="nav-btn" onclick="goToCover()" style="padding:6px 14px;font-size:0.8rem;">✦ Cover</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- ══ SLIDE 1: Chapter 8 Intro ══ -->
+  <div class="slide active" id="slide-1">
+    <span class="slide-label">Chapter 8 · Unit Overview</span>
+    <h2 class="slide-title">Chapter 8: Key Events</h2>
+    <p class="slide-subtitle">Birth, Loss, Danger & Engagement</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=900&q=80" alt="Stormy Yorkshire moors">
+    <p class="scene-caption">The wild, stormy moors of Yorkshire — the world of Wuthering Heights</p>
+
+    <div class="audio-panel" id="audio-panel-1">
+      <button class="audio-btn" id="audio-btn-1" onclick="toggleAudio(1)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate Chapter 8 — Key Events</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-1"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-1" onchange="changeSpeed(1)">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="event-grid">
+      <div class="event-card">
+        <h3>🍼 Birth and Loss</h3>
+        <p>On the morning of a fine June day, the last of the ancient Earnshaw family was born, and Nelly was his nurse. His mother died in childbirth — she had been suffering from tuberculosis.</p>
+      </div>
+      <div class="event-card">
+        <h3>🥃 Hindley's Drunken Danger</h3>
+        <p>One day Hindley was so drunk he took his child Hareton and dangled him over the banister, threatening to drop him. The child fell — and Heathcliff, of all people, instinctively saved him.</p>
+      </div>
+      <div class="event-card">
+        <h3>💍 Catherine's Engagement</h3>
+        <p>Cathy told Nelly that Edgar Linton had asked her to marry him and she had accepted. "He is handsome and pleasant," she said — though her reasons troubled Nelly deeply.</p>
+      </div>
+      <div class="event-card">
+        <h3>🌙 Catherine's Dream</h3>
+        <p>"I dreamt I was in Heaven, Nelly — but I was miserable. Heaven didn't seem to be my home. I wept, and the angel became angry and threw me out and I landed in the moors."</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <p><strong>Key Tension</strong>Catherine confesses her love for Heathcliff to Nelly, saying she loves him "more than herself" — but Heathcliff hears only part of the conversation. Believing she won't marry him, he vanishes. This is the turning point: Heathcliff disappears for <em>three years</em>.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2: Catherine's Reasons for Marriage ══ -->
+  <div class="slide" id="slide-2">
+    <span class="slide-label">Chapter 8 · Study Questions</span>
+    <h2 class="slide-title">Why Did Catherine Marry Edgar?</h2>
+    <p class="slide-subtitle">Catherine's four reasons — and Nelly's replies</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80" alt="Victorian era marriage scene">
+    <p class="scene-caption">A society marriage in the Victorian era — love or convenience?</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-2" onclick="toggleAudio(2)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Catherine's Marriage Reasons</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-2"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-2" onchange="changeSpeed(2)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <ul class="summary-list">
+      <li><span class="num">1</span><div><strong style="color:var(--gold2)">He is handsome</strong> — Nelly replied: <em>"That is a bad reason."</em></div></li>
+      <li><span class="num">2</span><div><strong style="color:var(--gold2)">He loves her</strong> — Nelly replied: <em>"That is worse."</em></div></li>
+      <li><span class="num">3</span><div><strong style="color:var(--gold2)">He is rich and she'll be the most important woman for miles</strong> — Nelly: <em>"That is the worst reason yet."</em></div></li>
+      <li><span class="num">4</span><div><strong style="color:var(--gold2)">She will use Edgar's money to help Heathcliff</strong> — Nelly: <em>"That is the worst reason you have given so far."</em></div></li>
+    </ul>
+
+    <div class="quote-block">
+      <p class="quote-text">"Edgar's soul is as different from a moonbeam as lightning, or frost from fire."</p>
+      <p class="quote-attr">— Catherine Earnshaw</p>
+      <p class="quote-meaning">Cathy uses imagery to contrast Edgar's gentle, reflective nature with her and Heathcliff's passionate, wild temperament. She and Heathcliff are <em>fire and lightning</em> — dangerous and intense. Edgar is a <em>moonbeam</em> — weak, gentle, reflective.</p>
+    </div>
+
+    <div class="highlight-box">
+      <p><strong>"And if Hindley had not brought Heathcliff so low…"</strong>Catherine's confession to Nelly contains a contradiction: she says she can't marry Heathcliff because he'd destroy her — yet she loves him more than herself. Heathcliff hears only part of this and leaves, beginning his three-year absence.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3: Chapter 9 Intro ══ -->
+  <div class="slide" id="slide-3">
+    <span class="slide-label">Chapter 9 · Introduction</span>
+    <h2 class="slide-title">Chapter 9: Wuthering Heights</h2>
+    <p class="slide-subtitle">A pivotal moment — Heathcliff returns</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1609778740660-fd96c0a5f87c?w=900&q=80" alt="Dark misty landscape with distant house lights">
+    <p class="scene-caption">A silhouetted figure stands in the dark moors, watching Wuthering Heights from afar</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-3" onclick="toggleAudio(3)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Heathcliff's Return</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-3"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-3" onchange="changeSpeed(3)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <p class="prose">After three years of absence, Heathcliff returns — transformed. He is taller, stronger, more refined in appearance. But beneath his new exterior, his passion for Catherine and his bitterness toward Hindley remain unchanged.</p>
+
+    <div class="themes-row">
+      <span class="theme-pill love">❤ Love</span>
+      <span class="theme-pill revenge">⚔ Revenge</span>
+      <span class="theme-pill jealousy">👁 Jealousy</span>
+      <span class="theme-pill fate">🌑 Fate</span>
+      <span class="theme-pill class">🏰 Class & Power</span>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"Nelly, is that you?" whispered a deep voice from the darkness.</p>
+      <p class="quote-attr">— Heathcliff, returning after three years</p>
+      <p class="quote-meaning">This single whispered line creates instant suspense. It marks the turning point of the novel — the "fire" that will ignite all future conflict.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4: Chapter 9 Summary ══ -->
+  <div class="slide" id="slide-4">
+    <span class="slide-label">Chapter 9 · Full Summary</span>
+    <h2 class="slide-title">Summary of Chapter 9</h2>
+    <p class="slide-subtitle">Catherine, Edgar, and Heathcliff's reunion</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80" alt="Victorian parlour reunion scene">
+    <p class="scene-caption">A dramatic Victorian reunion — passions rekindled after years apart</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-4" onclick="toggleAudio(4)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Full Chapter 9 Summary</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-4"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-4" onchange="changeSpeed(4)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="event-grid">
+      <div class="event-card">
+        <h3>🏡 Catherine & the Lintons</h3>
+        <p>After Catherine falls ill searching for Heathcliff in the rain, she recovers at Thrushcross Grange. Mr. and Mrs. Linton catch fever from her and die. Catherine marries Edgar and moves to the Grange with Nelly.</p>
+      </div>
+      <div class="event-card">
+        <h3>🚶 Heathcliff's Return</h3>
+        <p>Six months pass quietly until Nelly hears a voice outside: it is Heathcliff, returned after three years. He looks different — taller, stronger, more refined — yet still intensely passionate.</p>
+      </div>
+      <div class="event-card">
+        <h3>💔 The Reunion</h3>
+        <p>When Catherine sees Heathcliff she is overwhelmed with joy. They show strong affection, ignoring Edgar's visible discomfort. Heathcliff admits he originally returned for revenge, but Catherine's warmth changes him.</p>
+      </div>
+      <div class="event-card">
+        <h3>😟 Nelly's Unease</h3>
+        <p>Heathcliff says he will stay at Wuthering Heights since Hindley invited him. Nelly feels deeply uneasy and believes it would have been better if Heathcliff had never returned at all.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <p><strong>Main Idea</strong>Heathcliff's return reawakens Catherine's emotions and begins to threaten her marriage and the peace at Thrushcross Grange. The stage is set for tragic conflict.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5: Key Themes ══ -->
+  <div class="slide" id="slide-5">
+    <span class="slide-label">Chapter 9 · Themes & Analysis</span>
+    <h2 class="slide-title">Key Points and Themes</h2>
+    <p class="slide-subtitle">Five essential themes explored in Chapter 9</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80" alt="Stormy Yorkshire landscape">
+    <p class="scene-caption">The untamed Yorkshire landscape mirrors the wild emotions of the characters</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-5" onclick="toggleAudio(5)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Themes & Analysis</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-5"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-5" onchange="changeSpeed(5)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <ul class="summary-list">
+      <li><span class="num">1</span><div><strong style="color:var(--gold2)">Heathcliff's Return Changes Everything</strong> — He returns taller, stronger, wealthier. His presence immediately disturbs the peace at Thrushcross Grange and creates tension in Catherine's marriage.</div></li>
+      <li><span class="num">2</span><div><strong style="color:var(--gold2)">Catherine's Deep Attachment to Heathcliff</strong> — When Catherine sees Heathcliff again, she becomes overwhelmingly emotional. Her love and connection remain as strong as ever, despite her marriage.</div></li>
+      <li><span class="num">3</span><div><strong style="color:var(--gold2)">Edgar's Jealousy and Discomfort</strong> — Edgar feels deeply uncomfortable watching Catherine and Heathcliff together. His unease reveals the fragility of the marriage.</div></li>
+      <li><span class="num">4</span><div><strong style="color:var(--gold2)">Heathcliff's Desire for Revenge</strong> — Heathcliff admits he originally returned to take revenge on Hindley. This reveals the bitterness and anger he has carried for years.</div></li>
+      <li><span class="num">5</span><div><strong style="color:var(--gold2)">Foreshadowing of Future Conflict</strong> — Nelly's worry about Heathcliff staying at Wuthering Heights foreshadows the serious problems his return will cause for everyone.</div></li>
+    </ul>
+
+    <div class="highlight-box">
+      <p><strong>⭐ Overall Comment</strong>Chapter 9 is the novel's dramatic turning point. Heathcliff's return reawakens old emotions and ignites the major conflicts that will shape the rest of the story.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6: Important Quotes I ══ -->
+  <div class="slide" id="slide-6">
+    <span class="slide-label">Chapter 9 · Important Quotes</span>
+    <h2 class="slide-title">Important Quotes</h2>
+    <p class="slide-subtitle">Words that define the chapter</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=900&q=80" alt="Open book with warm lighting">
+    <p class="scene-caption">The words of Wuthering Heights echo across centuries</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-6" onclick="toggleAudio(6)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Important Quotes</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-6"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-6" onchange="changeSpeed(6)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"For six months the gunpowder lay harmless, because no fire came near to ignite it."</p>
+      <p class="quote-attr">— Nelly (narrator)</p>
+      <p class="quote-meaning">Everything seemed peaceful between Catherine and Edgar, but their relationship was fragile. Heathcliff's return is the "fire" that will cause explosive trouble.</p>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"Nelly, is that you?" whispered a deep voice from the darkness.</p>
+      <p class="quote-attr">— Heathcliff</p>
+      <p class="quote-meaning">This is the moment Heathcliff returns after three years, creating suspense and marking a turning point. One whispered line — and everything changes.</p>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"I shall think it was a dream tomorrow!"</p>
+      <p class="quote-attr">— Catherine</p>
+      <p class="quote-meaning">Catherine is overwhelmed with happiness and disbelief at seeing Heathcliff again. Her joy reveals how deeply she still loves him.</p>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7: Important Quotes II ══ -->
+  <div class="slide" id="slide-7">
+    <span class="slide-label">Chapter 9 · More Quotes</span>
+    <h2 class="slide-title">More Quotes from Chapter 9</h2>
+    <p class="slide-subtitle">Love, pain, and prediction</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=900&q=80" alt="Writing by candlelight">
+    <p class="scene-caption">Passion and pain captured in Emily Brontë's unforgettable prose</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-7" onclick="toggleAudio(7)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — More Quotes</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-7"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-7" onchange="changeSpeed(7)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"I struggled only for you!"</p>
+      <p class="quote-attr">— Heathcliff to Catherine</p>
+      <p class="quote-meaning">Heathcliff claims that everything he suffered, everything he worked and endured for three years, was driven entirely by his love for Catherine.</p>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"You stayed away three years and never thought of me!"</p>
+      <p class="quote-attr">— Catherine to Heathcliff</p>
+      <p class="quote-meaning">This shows Catherine's deep emotional pain and how profoundly Heathcliff's absence affected her, even as she married another man.</p>
+    </div>
+
+    <div class="quote-block">
+      <p class="quote-text">"I was very surprised to hear this and began to think that it would have been better for everyone had Heathcliff stayed away."</p>
+      <p class="quote-attr">— Nelly Dean (narrator)</p>
+      <p class="quote-meaning">Nelly's ominous prediction foreshadows the chaos and heartbreak that Heathcliff's return will bring to everyone at Wuthering Heights and Thrushcross Grange.</p>
+    </div>
+
+    <div class="themes-row" style="margin-top:8px;">
+      <span class="theme-pill love">❤ Love</span>
+      <span class="theme-pill revenge">⚔ Revenge</span>
+      <span class="theme-pill jealousy">👁 Jealousy</span>
+      <span class="theme-pill fate">🌑 Foreshadowing</span>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 8: Turning Point ══ -->
+  <div class="slide" id="slide-8">
+    <span class="slide-label">Chapter 9 · Conclusion</span>
+    <h2 class="slide-title">Chapter 9: A Turning Point</h2>
+    <p class="slide-subtitle">The moment that changes everything</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=900&q=80" alt="Couple silhouette on stormy shore">
+    <p class="scene-caption">Silhouettes against a stormy sky — the impossible love of Catherine and Heathcliff</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-8" onclick="toggleAudio(8)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Chapter 9 Turning Point</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-8"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-8" onchange="changeSpeed(8)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <p class="prose">Chapter 9 marks a <strong>crucial turning point</strong> in <em>Wuthering Heights</em>. Heathcliff's return after three years reawakens Catherine's passionate feelings and threatens to destroy the fragile peace she has built with Edgar at Thrushcross Grange.</p>
+
+    <p class="prose">The chapter explores powerful themes of <strong>love, jealousy, revenge, and foreshadowed conflict</strong>. Catherine's overwhelming joy at seeing Heathcliff again reveals that her marriage to Edgar cannot fulfil the deep emotional connection she shares with Heathcliff.</p>
+
+    <div class="event-grid">
+      <div class="event-card">
+        <h3>📋 Key Takeaways</h3>
+        <ul style="list-style:none;font-size:0.95rem;line-height:1.9;">
+          <li>✦ Heathcliff returns, disrupting Catherine's marriage</li>
+          <li>✦ Catherine's reunion reveals her true feelings</li>
+          <li>✦ Edgar's jealousy strains their relationship</li>
+          <li>✦ Heathcliff's revenge plans foreshadow conflict</li>
+          <li>✦ Nelly's concerns predict coming troubles</li>
+        </ul>
+      </div>
+      <div class="event-card">
+        <h3>📝 Exam Prep — Key Quotes</h3>
+        <ul style="list-style:none;font-size:0.9rem;line-height:1.9;font-style:italic;">
+          <li>"For six months the gunpowder lay harmless…"</li>
+          <li>"I shall think it was a dream tomorrow!"</li>
+          <li>"You stayed away three years…"</li>
+          <li>"I struggled only for you!"</li>
+          <li>Nelly's prediction on his return</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 9: Study Questions Ch.8 ══ -->
+  <div class="slide" id="slide-9">
+    <span class="slide-label">Chapter 8 · Study Questions</span>
+    <h2 class="slide-title">Wuthering Heights — Chapter 8</h2>
+    <p class="slide-subtitle">Study questions with model answers</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=900&q=80" alt="Student studying books">
+    <p class="scene-caption">Exam preparation — mastering the key ideas of Chapter 8</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-9" onclick="toggleAudio(9)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Chapter 8 Study Questions</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-9"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-9" onchange="changeSpeed(9)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">1</span>What were the reasons Catherine gave for marrying Edgar? What were Nelly's replies?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">She told Nelly she decided to marry Edgar because he was handsome (Nelly: "That is bad"), because he loved her (Nelly: "That is worse"), because he would be rich (Nelly: "That is the worst yet"), and because she would use his money to help Heathcliff (Nelly: "That is the worst reason you have ever given").</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">2</span>What did Cathy mean: "Edgar's soul is as different from a moonbeam as lightning, or frost from fire"?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">Cathy uses imagery to contrast temperaments. She and Heathcliff are like lightning and fire — dangerous, hot-tempered, wild, and passionately loving. Edgar is like a moonbeam — weak, gentle, and reflective. The contrast shows why her heart truly belongs to Heathcliff.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">3</span>Explain the significance of: "And if Hindley had not brought Heathcliff so low…"</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">Catherine said this when admitting her love for Heathcliff — but she also said she couldn't marry him as he'd destroy her. Heathcliff heard this part and left. These words are a turning point: he disappears for three years to plan his revenge.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">4</span>Explain: "That is the worst reason you have given so far for marrying Edgar Linton."</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">Nelly said this when Catherine revealed she would use Edgar's money to help Heathcliff. Nelly saw this as using Edgar, which was the most dishonest and troubling of all Catherine's reasons for the marriage.</div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 10: Study Questions Ch.9 ══ -->
+  <div class="slide" id="slide-10">
+    <span class="slide-label">Chapter 9 · Study Questions</span>
+    <h2 class="slide-title">Chapter 9: Study Questions</h2>
+    <p class="slide-subtitle">Five key questions with detailed answers</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80" alt="Study notes and books">
+    <p class="scene-caption">Preparing for your exam on Chapter 9</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-10" onclick="toggleAudio(10)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Chapter 9 Study Questions</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-10"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-10" onchange="changeSpeed(10)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">1</span>What had Catherine's life been like at the Grange?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">She behaved well and seemed to be very fond of Mr. Linton. He had a deep-rooted fear of disturbing her anger, even when she showed arrogance. She had seasons of gloom and silence, and all the household sympathised with her.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">2</span>How did Catherine react to the return of Heathcliff?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">Catherine was over the moon. She was filled with the utmost joy and could not help herself — she was overwhelmed with emotion and excitement at seeing him again.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">3</span>How had Heathcliff changed?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">His outward appearance changed dramatically — he was tall, athletic, and intelligent-looking, with improved manners and education. But underneath, he had not forgotten his plan for revenge on Hindley. He was waiting for his moment.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">4</span>What had Heathcliff's original intentions been upon returning?</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">He intended to kill Hindley and then commit suicide. But seeing how happy Catherine was to see him changed his mind — he decided to stay at Wuthering Heights instead.</div>
+    </div>
+
+    <div class="study-q">
+      <h4><span class="qnum">5</span>Heathcliff was candid about his feelings for Catherine. Explain.</h4>
+      <button class="show-ans-btn" onclick="toggleAnswer(this)">Show Answer ▾</button>
+      <div class="answer-toggle">He told Catherine directly and without constraint: the last few years had been hard, but he had struggled and kept going only for her. His love for her was the sole force that sustained him through three years of hardship.</div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 11: Final Overview ══ -->
+  <div class="slide" id="slide-11">
+    <span class="slide-label">Chapters 8 & 9 · Final Overview</span>
+    <h2 class="slide-title">The Complete Picture</h2>
+    <p class="slide-subtitle">Everything you need to know about Chapters 8 & 9</p>
+
+    <img class="scene-img" src="https://images.unsplash.com/photo-1491895200222-0fc4a4c35e18?w=900&q=80" alt="Dramatic moody landscape at dusk">
+    <p class="scene-caption">The wild, moody world of Emily Brontë's masterpiece</p>
+
+    <div class="audio-panel">
+      <button class="audio-btn" id="audio-btn-11" onclick="toggleAudio(11)">▶</button>
+      <div class="audio-info">
+        <div class="audio-title">🔊 Narrate — Final Overview</div>
+        <div class="audio-bar-wrap"><div class="audio-bar" id="audio-bar-11"></div></div>
+      </div>
+      <select class="audio-speed" id="speed-11" onchange="changeSpeed(11)">
+        <option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+      </select>
+    </div>
+
+    <div class="event-grid">
+      <div class="event-card">
+        <h3>📖 Chapter 8 Summary</h3>
+        <p>Hareton is born; his mother dies. Hindley drunkenly endangers Hareton; Heathcliff saves him. Catherine gets engaged to Edgar despite her true love for Heathcliff. Her confession drives Heathcliff away.</p>
+      </div>
+      <div class="event-card">
+        <h3>📖 Chapter 9 Summary</h3>
+        <p>Heathcliff returns after three years, transformed in appearance. Catherine is overwhelmed with joy. Edgar grows jealous. Heathcliff settles at Wuthering Heights, and Nelly fears the worst.</p>
+      </div>
+    </div>
+
+    <div class="themes-row">
+      <span class="theme-pill love">❤ Impossible Love</span>
+      <span class="theme-pill revenge">⚔ Revenge</span>
+      <span class="theme-pill jealousy">👁 Jealousy</span>
+      <span class="theme-pill fate">🌑 Foreshadowing</span>
+      <span class="theme-pill class">🏰 Class Conflict</span>
+    </div>
+
+    <div class="highlight-box">
+      <p><strong>🎓 Final Thought</strong>Together, Chapters 8 and 9 transform Wuthering Heights from a story of a difficult childhood into a tragic love story. Heathcliff's return is the spark that will ignite every conflict that follows, making these two chapters among the most important in the entire novel.</p>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;">
+      <button class="start-btn" onclick="goToCover()" style="font-size:0.95rem;padding:12px 32px;">
+        ✦ &nbsp; Return to Cover
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ BOTTOM NAV ══ -->
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Previous</button>
+    <div class="slide-dots" id="slideDots"></div>
+    <button class="nav-btn next-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div><!-- /reader -->
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+const TOTAL = 11;
+let current = 1;
+let utterances = {};
+let speaking = {};
+let synth = window.speechSynthesis;
+
+// ─── SLIDE NARRATION TEXT ─────────────────────────────────────
+const narrations = {
+  1: `Chapter 8. Key Events. The story opens with two defining moments. First, Birth and Loss: on a fine June morning, the last of the ancient Earnshaw family is born, but the mother dies in childbirth from tuberculosis, leaving Nelly as the infant's nurse. Second, Hindley's drunken danger: in a drunken rage, Hindley dangles his own child Hareton over the banister — and it is Heathcliff who instinctively saves him. Then comes Catherine's engagement: she tells Nelly that Edgar Linton has asked her to marry him, and she has accepted. She also shares a dream — of being thrown out of Heaven and landing on the moors, where she felt truly at home. Her deepest confession: she loves Heathcliff more than herself — but Heathcliff hears only part of this, and vanishes for three years.`,
+  
+  2: `Catherine's reasons for marrying Edgar, and Nelly's replies. Catherine gave four reasons. One: he is handsome. Nelly said: That is a bad reason. Two: he loves her. Nelly said: That is worse. Three: he is rich, and she will be the most important woman for miles. Nelly said: That is the worst reason yet. Four: she will use Edgar's money to help Heathcliff. Nelly said: That is the worst reason you have ever given. Catherine also uses powerful imagery: Edgar's soul is as different from a moonbeam as lightning or frost from fire. She and Heathcliff are fire and lightning — passionate, dangerous, and wild. Edgar is a gentle moonbeam.`,
+  
+  3: `Chapter 9. Heathcliff returns. After three years of mysterious absence, Heathcliff comes back — transformed. He is taller, stronger, more refined in appearance. But beneath his new exterior, his passion for Catherine and his bitterness toward Hindley burn as fiercely as ever. The whispered words that open the chapter — "Nelly, is that you?" — carry the full weight of everything that is about to change. The gunpowder has been lying harmless for six months. Now the fire has arrived.`,
+  
+  4: `Summary of Chapter 9. After Catherine falls ill searching for Heathcliff in the rain, she recovers at Thrushcross Grange. Tragically, Mr and Mrs Linton catch fever from her and die. Catherine marries Edgar and moves to the Grange with Nelly. Six months pass quietly. Then one evening Nelly hears a voice outside — Heathcliff has returned. He looks entirely different, yet his intensity is unchanged. When Catherine sees him, she is overwhelmed with joy. They show obvious deep affection, ignoring Edgar's visible discomfort. Heathcliff admits he originally returned for revenge against Hindley, but Catherine's warmth changes his plans. He decides to stay at Wuthering Heights — and Nelly fears that this will bring nothing but trouble.`,
+  
+  5: `Key themes of Chapter 9. First: Heathcliff's return changes everything. He arrives as a changed man — taller, stronger, wealthier — and immediately disturbs the peace. Second: Catherine's deep attachment to Heathcliff. Her overwhelming emotion when she sees him reveals that her love has never died, despite her marriage. Third: Edgar's jealousy. Watching Catherine and Heathcliff together clearly unsettles him, revealing the fragility of the marriage. Fourth: Heathcliff's desire for revenge. He admits he came back to take revenge on Hindley, showing his long-carried bitterness. Fifth: foreshadowing of future conflict. Nelly's unease predicts that Heathcliff's return will cause serious problems for everyone. Chapter 9 is the dramatic turning point of the entire novel.`,
+  
+  6: `Important quotes from Chapter 9. First quote: "For six months the gunpowder lay harmless, because no fire came near to ignite it." This quote by Nelly means that everything seemed peaceful between Catherine and Edgar, but their relationship was fragile. Heathcliff's return is the fire that will cause explosive trouble. Second quote: "Nelly, is that you?" whispered a deep voice from the darkness. This is the moment Heathcliff returns after three years, creating suspense and marking a turning point. Third quote: "I shall think it was a dream tomorrow!" said by Catherine. She is overwhelmed with happiness and disbelief at seeing Heathcliff, revealing her unchanged love for him.`,
+  
+  7: `More quotes from Chapter 9. First: "I struggled only for you!" — Heathcliff tells Catherine that everything he endured over three years was driven solely by his love for her. Second: "You stayed away three years and never thought of me!" — Catherine's accusation reveals her deep emotional pain and how profoundly his absence affected her. Third, the most ominous quote, from Nelly: "I was very surprised to hear this and began to think that it would have been better for everyone had Heathcliff stayed away." This foreshadows the chaos and heartbreak that his return will bring to Wuthering Heights and Thrushcross Grange. Together, these quotes capture the chapter's central themes: love, jealousy, revenge, and impending conflict.`,
+  
+  8: `Chapter 9: A Turning Point. Chapter 9 marks a crucial turning point in Wuthering Heights. Heathcliff's return after three years reawakens Catherine's passionate feelings and threatens to destroy the fragile peace she has built with Edgar. The chapter explores powerful themes of love, jealousy, revenge, and foreshadowed conflict. Catherine's overwhelming joy at seeing Heathcliff reveals that her marriage to Edgar cannot fulfil the deep connection she shares with him. Key takeaways: Heathcliff returns and disrupts Catherine's marriage. Catherine's true feelings are revealed in the reunion. Edgar's jealousy begins to strain their relationship. Heathcliff's revenge plans foreshadow future conflict. Nelly's concerns predict coming troubles.`,
+  
+  9: `Chapter 8 study questions. Question 1: What were Catherine's reasons for marrying Edgar, and what were Nelly's replies? She gave four reasons: he is handsome — Nelly said that is bad. He loves her — Nelly said that is worse. He is rich — Nelly said that is the worst yet. And she will use his money to help Heathcliff — Nelly said that is the worst reason she has ever given. Question 2: What did Catherine mean by her lightning and fire comparison? She was contrasting temperaments. She and Heathcliff are like fire and lightning — passionate and wild. Edgar is like a gentle moonbeam. Question 3: The significance of the line "And if Hindley had not brought Heathcliff so low." Catherine said this while confessing her love for Heathcliff, but he heard only part of her speech and left, beginning his three-year absence.`,
+  
+  10: `Chapter 9 study questions. Question 1: What had Catherine's life been like at the Grange? She behaved well and seemed fond of Mr Linton. He feared disturbing her anger. She had seasons of gloom, and the household sympathised with her. Question 2: How did Catherine react to Heathcliff's return? She was overjoyed and overwhelmed — she could not contain her happiness. Question 3: How had Heathcliff changed? His appearance changed completely — tall, athletic, intelligent. His manners and education improved. But his desire for revenge on Hindley had not changed at all. Question 4: What were Heathcliff's original intentions? He intended to kill Hindley and then commit suicide. Seeing Catherine's joy changed his plans. Question 5: What kept Heathcliff going for three years? He told Catherine directly: he struggled and endured everything only for her. His love was the sole force that sustained him.`,
+  
+  11: `The complete picture. Chapters 8 and 9 together form the emotional heart of Wuthering Heights. Chapter 8 shows us Catherine's inner conflict — choosing wealth and social position over true love, while Heathcliff, hearing her partial confession, disappears. Chapter 9 brings him back — transformed on the outside, unchanged on the inside. His return is the spark that will set fire to everything. Catherine cannot hide her true feelings. Edgar cannot ignore what he sees. Nelly cannot shake her sense of dread. These two chapters take Wuthering Heights from a story of a difficult childhood to one of the greatest tragic love stories in all of English literature.`
+};
+
+// ─── AUDIO ENGINE ─────────────────────────────────────────────
+function toggleAudio(n) {
+  const btn = document.getElementById(`audio-btn-${n}`);
+  const bar = document.getElementById(`audio-bar-${n}`);
+
+  if (speaking[n]) {
+    synth.cancel();
+    speaking[n] = false;
+    btn.textContent = '▶';
+    btn.classList.remove('playing');
+    bar.style.width = '0%';
+    return;
+  }
+
+  // Stop any other speaking
+  Object.keys(speaking).forEach(k => {
+    if (speaking[k]) {
+      synth.cancel();
+      speaking[k] = false;
+      const ob = document.getElementById(`audio-btn-${k}`);
+      const ob2 = document.getElementById(`audio-bar-${k}`);
+      if(ob) { ob.textContent = '▶'; ob.classList.remove('playing'); }
+      if(ob2) ob2.style.width = '0%';
+    }
+  });
+
+  const speed = parseFloat(document.getElementById(`speed-${n}`)?.value || 1);
+  const u = new SpeechSynthesisUtterance(narrations[n]);
+  u.rate = speed;
+  u.pitch = 0.9;
+  u.volume = 1;
+
+  // Try to pick a nice voice
+  const voices = synth.getVoices();
+  const preferred = voices.find(v => v.lang === 'en-GB') || voices.find(v => v.lang.startsWith('en')) || voices[0];
+  if (preferred) u.voice = preferred;
+
+  let startTime = Date.now();
+  const wordCount = narrations[n].split(' ').length;
+  const estimatedDuration = (wordCount / speed / 2.5) * 1000;
+
+  u.onstart = () => {
+    speaking[n] = true;
+    btn.textContent = '⏸';
+    btn.classList.add('playing');
+    const tick = setInterval(() => {
+      if (!speaking[n]) { clearInterval(tick); return; }
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min(100, (elapsed / estimatedDuration) * 100);
+      bar.style.width = pct + '%';
+    }, 200);
+  };
+
+  u.onend = u.onerror = () => {
+    speaking[n] = false;
+    btn.textContent = '▶';
+    btn.classList.remove('playing');
+    bar.style.width = '100%';
+    setTimeout(() => { bar.style.width = '0%'; }, 800);
+  };
+
+  synth.speak(u);
+}
+
+function changeSpeed(n) {
+  if (speaking[n]) {
+    synth.cancel();
+    speaking[n] = false;
+    const btn = document.getElementById(`audio-btn-${n}`);
+    btn.textContent = '▶';
+    btn.classList.remove('playing');
+    setTimeout(() => toggleAudio(n), 100);
+  }
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 1 || next > TOTAL) return;
+  stopAllAudio();
+  document.getElementById(`slide-${current}`).classList.remove('active');
+  current = next;
+  document.getElementById(`slide-${current}`).classList.add('active');
+  updateUI();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function goToDot(n) {
+  stopAllAudio();
+  document.getElementById(`slide-${current}`).classList.remove('active');
+  current = n;
+  document.getElementById(`slide-${current}`).classList.add('active');
+  updateUI();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function stopAllAudio() {
+  synth.cancel();
+  Object.keys(speaking).forEach(k => { speaking[k] = false; });
+  for (let i = 1; i <= TOTAL; i++) {
+    const btn = document.getElementById(`audio-btn-${i}`);
+    const bar = document.getElementById(`audio-bar-${i}`);
+    if(btn) { btn.textContent = '▶'; btn.classList.remove('playing'); }
+    if(bar) bar.style.width = '0%';
+  }
+}
+
+function updateUI() {
+  document.getElementById('slideCounter').textContent = `${current} / ${TOTAL}`;
+  document.getElementById('progressBar').style.width = `${(current/TOTAL)*100}%`;
+  document.getElementById('prevBtn').disabled = current === 1;
+  document.getElementById('nextBtn').disabled = current === TOTAL;
+
+  // Update title
+  const titles = {
+    1:'Chapter 8 · Key Events', 2:'Chapter 8 · Marriage Reasons', 3:'Chapter 9 · Heathcliff Returns',
+    4:'Chapter 9 · Summary', 5:'Chapter 9 · Themes', 6:'Chapter 9 · Quotes I',
+    7:'Chapter 9 · Quotes II', 8:'Chapter 9 · Turning Point', 9:'Chapter 8 · Study Questions',
+    10:'Chapter 9 · Study Questions', 11:'Chapters 8 & 9 · Overview'
+  };
+  document.getElementById('topTitle').textContent = titles[current] || 'Wuthering Heights';
+
+  // Update dots
+  document.querySelectorAll('.dot').forEach((d,i) => {
+    d.classList.toggle('active', i+1 === current);
+  });
+}
+
+function startReading() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('reader').style.display = 'block';
+  buildDots();
+  updateUI();
+}
+
+function goToCover() {
+  stopAllAudio();
+  document.getElementById('reader').style.display = 'none';
+  document.getElementById('cover').style.display = 'flex';
+  // Reset to slide 1
+  document.getElementById(`slide-${current}`).classList.remove('active');
+  current = 1;
+  document.getElementById(`slide-1`).classList.add('active');
+}
+
+function buildDots() {
+  const wrap = document.getElementById('slideDots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.title = `Slide ${i}`;
+    d.onclick = () => goToDot(i);
+    wrap.appendChild(d);
+  }
+}
+
+function toggleAnswer(btn) {
+  const ans = btn.nextElementSibling;
+  const visible = ans.classList.toggle('visible');
+  btn.textContent = visible ? 'Hide Answer ▴' : 'Show Answer ▾';
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (document.getElementById('reader').style.display === 'none') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+});
+
+// Load voices
+if (speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+</script>
+</body>
+</html>
